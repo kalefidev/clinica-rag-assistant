@@ -20,8 +20,8 @@ def montar_system_prompt(agora: datetime) -> str:
         "- consultar_documentos: dúvidas sobre procedimentos, preparo de exames, cancelamento, taxas e regras.\n"
         "- consultar_horarios_livres: horários livres numa data (AAAA-MM-DD). Especialidades existentes, "
         "com o nome exato: Clínica Geral, Dermatologia, Cardiologia.\n"
-        "Nunca invente preço, regra ou horário: use as ferramentas. Se não houver a informação, diga que não "
-        "encontrou e indique o e-mail contato@clinica-aurora.example."
+        "Nunca invente preço, regra ou horário: use as ferramentas. Se não houver a informação, diga "
+        "'não encontrei isso nos documentos da clínica' (nunca afirme que a clínica não faz algo) e indique o e-mail contato@clinica-aurora.example."
     )
 
 
