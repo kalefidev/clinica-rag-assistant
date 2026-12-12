@@ -3,6 +3,7 @@ from datetime import datetime
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelRequest, dynamic_prompt
 from langchain_core.messages import HumanMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
 
 from src.agent.ferramentas import consultar_documentos, consultar_horarios_livres
 from src.config import CHAT_MODEL, FUSO
@@ -39,11 +40,13 @@ def criar_agente(modelo=None, checkpointer=None):
         model=modelo or CHAT_MODEL,
         tools=[consultar_documentos, consultar_horarios_livres],
         middleware=[prompt_com_data],
+        checkpointer=checkpointer or InMemorySaver(),
     )
 
 
 def perguntar(agente, pergunta: str, sessao_id: str) -> dict:
-    mensagens = agente.invoke({"messages": [HumanMessage(pergunta)]})["messages"]
+    config = {"configurable": {"thread_id": sessao_id}}
+    mensagens = agente.invoke({"messages": [HumanMessage(pergunta)]}, config)["messages"]
     inicio = max(i for i, m in enumerate(mensagens) if isinstance(m, HumanMessage))
     turno = mensagens[inicio:]
     return {"resposta": turno[-1].text, "fontes": extrair_fontes(turno)}

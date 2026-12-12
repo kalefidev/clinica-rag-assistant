@@ -49,3 +49,14 @@ def test_perguntar_devolve_resposta_e_fontes_do_turno(monkeypatch):
     )
     resultado = perguntar(criar_agente(modelo=modelo), "Preciso de jejum?", "A")
     assert resultado == {"resposta": "Jejum de 8 horas.", "fontes": ["preparo-exames.pdf (p. 2)"]}
+
+
+def test_memoria_por_sessao():
+    modelo = ModeloFalso(messages=iter([AIMessage("Olá, Maria."), AIMessage("Seu nome é Maria.")]))
+    agente = criar_agente(modelo=modelo)
+
+    perguntar(agente, "Meu nome é Maria.", "A")
+    assert perguntar(agente, "Qual é o meu nome?", "A")["resposta"] == "Seu nome é Maria."
+
+    assert len(agente.get_state({"configurable": {"thread_id": "A"}}).values["messages"]) == 4
+    assert agente.get_state({"configurable": {"thread_id": "B"}}).values == {}
