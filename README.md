@@ -2,6 +2,16 @@
 
 Assistente de uma clínica fictícia (Clínica Aurora) que responde com base nos documentos da clínica, **citando a fonte**, e consulta horários livres na API do [clinica-api](https://github.com/kalefidev/clinica-api). Projeto de demonstração: clínica e dados fictícios.
 
+![Duas perguntas reais ao endpoint /perguntar, com a resposta e os documentos de onde ela saiu](docs/terminal.png)
+
+## O problema
+
+A recepção de uma clínica responde o dia todo às mesmas perguntas (preço, preparo de exame, política de falta, horários livres). A resposta está espalhada em documentos e na agenda, e um atendimento automático que inventa resposta é pior que nenhum.
+
+## A solução
+
+Uma API que busca nos documentos da clínica os trechos relevantes, responde a partir deles e devolve de qual arquivo (e página, no PDF) a resposta saiu. Perguntas sobre horários vão para a API de agenda do clinica-api, e o que não está nos documentos recebe "não encontrei" com o contato da clínica.
+
 ## Stack
 Python 3.12 · FastAPI · LangChain · Google Gemini · ChromaDB
 
@@ -34,6 +44,19 @@ Na lista `fontes` a API devolve todos os trechos recuperados, não só o que sus
 
 ## Arquitetura
 Diagramas e decisões em [docs/arquitetura.md](docs/arquitetura.md). A memória fica em RAM e some ao reiniciar o servidor.
+
+## Decisões e trade-offs
+- **Fonte pelos metadados:** o nome do arquivo e a página vêm do trecho recuperado, não do texto gerado, então a citação não pode ser inventada.
+- **Sem informação, sem invenção:** a instrução manda dizer que não encontrou e indicar o e-mail de contato.
+- **Duas ferramentas:** documentos e horários livres (HTTP para o clinica-api). A data de hoje entra a cada chamada, para entender "próxima terça".
+- **ChromaDB local:** o índice é uma pasta, sem servidor extra. Trechos de 800 caracteres com sobreposição de 120, para não cortar uma regra no meio.
+- **Memória em RAM:** simples para a demonstração; o histórico de cada `sessao_id` some ao reiniciar.
+
+## O que eu faria a seguir
+- Memória da conversa num banco (Redis ou PostgreSQL), para sobreviver a reinício e rodar em mais de uma instância.
+- Devolver em `fontes` só os trechos que sustentaram a resposta, não todos os recuperados.
+- Um conjunto de perguntas com resposta esperada rodando no CI, para medir a qualidade a cada mudança de prompt ou de documento.
+- Deploy com o índice num banco vetorial gerenciado.
 
 ## Ligação com o clinica-api
 A ferramenta de horários chama `GET /disponibilidade` do [clinica-api](https://github.com/kalefidev/clinica-api) (URL em `API_URL`).
